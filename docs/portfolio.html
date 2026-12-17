@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>4DS3 Final Portfolio — Serving the Right Shoppers First</title>
+<meta name="author" content="Abhinav Sahdev">
+<meta name="description" content="4DS3 Final Portfolio: a bounded-heap top-K pipeline for e-commerce analytics.">
+<style>
+  :root {
+    --ink: #11263a;
+    --body: #2b3c4c;
+    --muted: #66798c;
+    --teal: #0e7c74;
+    --teal-dark: #0a5f59;
+    --teal-pale: #e8f4f2;
+    --amber: #a8550a;
+    --amber-pale: #fdf1dc;
+    --navy: #0b2236;
+    --rule: #d8e2ea;
+    --paper: #ffffff;
+    --soft: #f5f8fa;
+  }
+
+  @page {
+    size: Letter;
+    margin: 0;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--paper);
+  }
+
+  body {
+    color: var(--body);
+    font-family: "Lato", sans-serif;
+    font-size: 9.3pt;
+    line-height: 1.34;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .page {
+    width: 8.5in;
+    height: 11in;
+    padding: 0.46in 0.6in 0.39in 0.6in;
+    position: relative;
+    overflow: hidden;
+    background: var(--paper);
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  .page-inner {
+    height: 100%;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .page-inner > * {
+    flex-shrink: 0;
+  }
+
+  .running-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: "Inter", sans-serif;
+    font-size: 6.7pt;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 0.8px solid var(--rule);
+    padding-bottom: 7px;
+    margin-bottom: 14px;
+  }
+
+  .running-head .mark {
+    color: var(--teal);
+    font-weight: 700;
+  }
+
+  .hero {
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 13px;
+  }
+
+  .topline {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: "Inter", sans-serif;
+    font-size: 6.9pt;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 7px;
+  }
+
+  .topline .right {
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  h1 {
+    margin: 0;
+    font-family: "Noto Serif Display", serif;
+    font-size: 35pt;
+    font-weight: 700;
+    line-height: 0.98;
+    letter-spacing: -0.025em;
+    color: var(--navy);
+  }
+
+  .dek {
+    margin: 7px 0 0;
+    font-size: 11.8pt;
+    line-height: 1.3;
+    color: #40576b;
+    font-weight: 400;
+  }
+
+  .byline {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+    font-size: 8.2pt;
+    color: var(--muted);
+  }
+
+  .byline strong {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .byline .dot {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #9fb1c0;
+  }
+
+  .byline a {
+    color: var(--muted);
+    border-bottom: 0.5px solid #c7d4de;
+  }
+
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    margin-top: 10px;
+    padding: 7px 0 7px;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .metric {
+    padding: 0 11px;
+    border-left: 1px solid var(--rule);
+  }
+
+  .metric:first-child { border-left: 0; padding-left: 0; }
+
+  .metric strong {
+    display: block;
+    font-family: "Inter", sans-serif;
+    font-size: 12.6pt;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .metric span {
+    display: block;
+    margin-top: 2px;
+    font-family: "Inter", sans-serif;
+    font-size: 6.2pt;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .section {
+    margin-top: 12px;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 6px;
+  }
+
+  .section-num {
+    display: inline-grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--teal);
+    color: #ffffff;
+    font-family: "Inter", sans-serif;
+    font-size: 7pt;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    flex: 0 0 auto;
+  }
+
+  h2 {
+    margin: 0;
+    font-family: "Inter", sans-serif;
+    font-size: 0;
+    line-height: 1;
+  }
+
+  h2 span {
+    font-size: 13.2pt;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+
+  h3 {
+    margin: 12px 0 4px;
+    font-family: "Inter", sans-serif;
+    font-size: 9.5pt;
+    font-weight: 650;
+    letter-spacing: -0.005em;
+    color: var(--ink);
+  }
+
+  p { margin: 0 0 5px; }
+  p:last-child { margin-bottom: 0; }
+
+  strong { color: var(--ink); font-weight: 700; }
+
+  em { font-style: italic; }
+
+  a {
+    color: var(--teal-dark);
+    text-decoration: none;
+    border-bottom: 0.6px solid #a8ccc8;
+  }
+
+  code, .mono {
+    font-family: "Roboto Mono", monospace;
+    font-size: 8.3pt;
+    color: #17384a;
+  }
+
+  .problem-grid {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 19px;
+    align-items: start;
+  }
+
+  .problem-grid p {
+    font-size: 9.3pt;
+  }
+
+  .assumption-box {
+    background: var(--soft);
+    border-top: 2px solid var(--teal);
+    padding: 8px 10px 9px;
+  }
+
+  .box-label {
+    font-family: "Inter", sans-serif;
+    font-size: 6.2pt;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--teal-dark);
+    margin-bottom: 4px;
+  }
+
+  .assumption-box ul {
+    margin: 0;
+    padding: 0 0 0 12px;
+  }
+
+  .assumption-box li {
+    margin: 0 0 3px;
+    font-size: 7.75pt;
+    line-height: 1.29;
+    color: #3a4c5d;
+  }
+
+  .assumption-box li:last-child { margin-bottom: 0; }
+
+  .why-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 21px;
+  }
+
+  .why-grid p { font-size: 9.3pt; }
+
+  .key-callout {
+    margin: 8px 0 8px;
+    padding: 7px 11px 8px;
+    background: var(--teal-pale);
+    border-left: 3px solid var(--teal);
+    font-size: 8.85pt;
+    line-height: 1.35;
+    color: #173e44;
+  }
+
+  .key-callout .k {
+    font-family: "Inter", sans-serif;
+    font-size: 6.2pt;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--teal-dark);
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  figure { margin: 0; }
+
+  .flow {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  figcaption {
+    font-size: 7.2pt;
+    line-height: 1.28;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  figcaption strong { color: #506578; font-weight: 700; }
+
+  .page2-subhead {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    margin: 2px 0 7px;
+  }
+
+  .page2-subhead .kicker {
+    font-family: "Inter", sans-serif;
+    font-size: 6.5pt;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--teal);
+  }
+
+  .page2-subhead h3 {
+    font-size: 13.2pt;
+    margin: 0;
+    font-weight: 650;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 23px;
+    align-items: start;
+  }
+
+  .pseudocode {
+    background: #0f2536;
+    border-radius: 5px;
+    padding: 10px 13px 9px;
+    margin: 6px 0 3px;
+    color: #dce8ee;
+    font-family: "Roboto Mono", monospace;
+    font-size: 7.55pt;
+    line-height: 1.47;
+    white-space: pre;
+    overflow: hidden;
+  }
+
+  .pseudocode .kw { color: #83d8cd; font-weight: 600; }
+  .pseudocode .cm { color: #8ba4b4; }
+  .pseudocode .fn { color: #f4c97b; }
+  .pseudocode .op { color: #d4e3ea; }
+
+  .code-caption {
+    font-size: 7.1pt;
+    color: var(--muted);
+    margin-top: 0;
+  }
+
+  .eq-line {
+    background: var(--soft);
+    border-left: 3px solid var(--amber);
+    padding: 6px 10px;
+    font-size: 8.6pt;
+    color: #3d4c5a;
+    margin: 5px 0 7px;
+  }
+
+  .eq-line .mono { font-size: 8.15pt; }
+
+  .proof {
+    margin-top: 7px;
+    padding-left: 11px;
+    border-left: 2px solid var(--rule);
+  }
+
+  .proof p { font-size: 9.25pt; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 5px 0 4px;
+    font-size: 8.1pt;
+    line-height: 1.25;
+  }
+
+  th {
+    text-align: left;
+    font-family: "Inter", sans-serif;
+    font-size: 6.2pt;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #e6eef3;
+    background: #1a3347;
+    padding: 6px 7px;
+    vertical-align: middle;
+  }
+
+  td {
+    padding: 4.8px 7px;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+
+  tr.heap-row td {
+    background: #eef8f6;
+    font-weight: 600;
+    color: #143e42;
+  }
+
+  td.num, th.num {
+    font-family: "Inter", sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .table-note {
+    font-size: 7.2pt;
+    line-height: 1.3;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .small-caps {
+    font-family: "Inter", sans-serif;
+    font-size: 6.3pt;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--teal);
+  }
+
+  .test-card {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-top: 8px;
+  }
+
+  .test-card .badge {
+    flex: 0 0 auto;
+    font-family: "Inter", sans-serif;
+    background: var(--teal);
+    color: #fff;
+    font-size: 8.4pt;
+    font-weight: 700;
+    border-radius: 4px;
+    padding: 6px 8px;
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  .chart-wrap {
+    width: 97%;
+    margin: 5px auto 4px;
+    border: 1px solid #e1e9ef;
+    border-radius: 4px;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .chart-wrap img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .chart-caption {
+    font-size: 7.15pt;
+    line-height: 1.3;
+    color: var(--muted);
+    margin: 0 0 8px;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 7px;
+  }
+
+  .card {
+    border-top: 2px solid var(--rule);
+    padding: 7px 9px 9px 0;
+  }
+
+  .card.teal { border-top-color: var(--teal); }
+  .card.amber { border-top-color: var(--amber); }
+  .card.ink { border-top-color: #536b7e; }
+
+  .card h3 {
+    margin: 0 0 4px;
+    font-size: 9.05pt;
+    line-height: 1.2;
+  }
+
+  .card p {
+    font-size: 7.9pt;
+    line-height: 1.29;
+    color: #405364;
+  }
+
+  .reflection {
+    margin-top: 11px;
+    background: var(--navy);
+    color: #e9f0f5;
+    padding: 13px 16px 12px;
+    border-radius: 3px;
+    position: relative;
+  }
+
+  .reflection .k {
+    font-family: "Inter", sans-serif;
+    font-size: 6.4pt;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #86d6cc;
+    margin-bottom: 5px;
+  }
+
+  .reflection p {
+    font-family: "Noto Serif Display", serif;
+    font-size: 10.5pt;
+    line-height: 1.33;
+    color: #f2f7fa;
+    margin: 0;
+  }
+
+  .reflection strong { color: #ffffff; }
+
+  .reflection .mono {
+    color: #e9f0f5;
+    font-size: 9.5pt;
+  }
+
+  .repo-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-top: 12px;
+    border-top: 1px solid var(--rule);
+    padding-top: 9px;
+  }
+
+  .repo-box .left {
+    font-size: 7.8pt;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+
+  .repo-box .left strong { color: var(--ink); }
+
+  .run-command {
+    font-family: "Roboto Mono", monospace;
+    font-size: 6.9pt;
+    line-height: 1.6;
+    color: #244357;
+    background: var(--soft);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 6px 9px;
+    white-space: nowrap;
+  }
+
+  .repo-link {
+    font-family: "Inter", sans-serif;
+    font-size: 7.35pt;
+    font-weight: 600;
+    color: var(--teal-dark);
+    white-space: nowrap;
+  }
+
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-top: auto;
+    flex: 0 0 auto;
+    padding-top: 8px;
+    border-top: 0.8px solid var(--rule);
+    font-family: "Inter", sans-serif;
+    font-size: 6.1pt;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #8393a2;
+  }
+
+  .footer .page-no {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .rule {
+    height: 1px;
+    background: var(--rule);
+    margin: 10px 0;
+  }
+
+  .muted { color: var(--muted); }
+
+  .nowrap { white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<!-- ============================== PAGE 1 ============================== -->
+<section class="page">
+  <div class="page-inner">
+    <header class="hero">
+      <div class="topline">
+        <span>4DS3 &middot; Data Structures &amp; Algorithms</span>
+        <span class="right">Final Portfolio &middot; Fall 2026</span>
+      </div>
+      <h1>Serving the Right<br>Shoppers First</h1>
+      <p class="dek">A bounded-heap top-K pipeline for an e-commerce analytics team</p>
+      <div class="byline">
+        <strong>Abhinav Sahdev</strong>
+        <span class="dot"></span>
+        <span>Based on Assignment 2, Optional Question 1</span>
+        <span class="dot"></span>
+        <a href="https://github.com/aksahdev/4ds3-topk-portfolio">github.com/aksahdev/4ds3-topk-portfolio</a>
+      </div>
+      <div class="metrics">
+        <div class="metric"><strong>O(N log K)</strong><span>selection pass</span></div>
+        <div class="metric"><strong>O(K)</strong><span>extra memory</span></div>
+        <div class="metric"><strong>1,000</strong><span>rows per report</span></div>
+        <div class="metric"><strong>400k</strong><span>records benchmarked</span></div>
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <h2><span>Problem statement</span></h2>
+      </div>
+      <div class="problem-grid">
+        <div>
+          <p>An online shop wants a nightly report of its <strong>1,000 highest-spending customers</strong> and, for each, the <strong>most expensive product</strong> that customer has bought. The customer table is large &mdash; hundreds of thousands of rows &mdash; and it changes every day. The report is rebuilt from one fresh snapshot inside a fixed overnight window, so it must be exact, deterministic, and fast. The tempting question is &ldquo;which sorting algorithm should I use?&rdquo; The more useful question is &ldquo;what does this report actually need to order?&rdquo;</p>
+          <p>Formally, given <span class="mono">N</span> rows <span class="mono">(customer_id, avg_spend_cents, top_product)</span>, return the largest <span class="mono">K</span> rows by average spend (<span class="mono">K = 1,000</span>), ties broken by ascending customer ID, with each row&rsquo;s <span class="mono">top_product</span> attached. Here <span class="mono">K &#8810; N</span>.</p>
+        </div>
+        <aside class="assumption-box">
+          <div class="box-label">Working assumptions</div>
+          <ul>
+            <li>Spend is materialised by ETL and stored in <strong>integer cents</strong>; the report ranks that stored value, so two customers can tie after rounding.</li>
+            <li><span class="mono">top_product</span> is the highest unit-price product in the customer&rsquo;s history, built in the same snapshot. I need this extra field so the selection pass does not rescan every order line.</li>
+            <li>Customer IDs are unique and positive, and the snapshot is immutable while the batch runs.</li>
+            <li>If several products share the highest price, ETL selects one by a documented rule.</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <h2><span>Design</span></h2>
+      </div>
+      <div class="why-grid">
+        <div>
+          <p><strong>Insertion sort</strong> is easy to write and excellent when <span class="mono">N</span> is small or the rows are nearly sorted. At <span class="mono">N = 400,000</span>, its <span class="mono">&Theta;(N&sup2;)</span> worst case is far outside the window. <strong>Merge sort</strong> is <span class="mono">&Theta;(N log N)</span>, stable, and produces a complete ranking. Both answer the general sorting question. This report asks for only <span class="mono">K = 1,000</span> rows and their internal order; the other <span class="mono">N &minus; K</span> rows never need to be compared with one another.</p>
+        </div>
+        <div>
+          <p>The design keeps a <strong>bounded min-heap</strong> of the <span class="mono">K</span> best rows seen so far. Its root &mdash; not its best element &mdash; is the weakest row among those <span class="mono">K</span>. That root is the boundary of the top-K set. A new row is compared with it; a row that does not beat the root cannot be in the final top <span class="mono">K</span> and is discarded in <span class="mono">O(1)</span>. A row that does beat it replaces the root, and the heap repairs itself in <span class="mono">O(log K)</span>.</p>
+        </div>
+      </div>
+
+      <div class="key-callout">
+        <span class="k">The design decision</span>
+        A max-heap would put the best row at the root, but the quantity maintenance needs is the <em>weakest selected</em> row &mdash; the one that gets evicted. The min-heap is a holding structure, not the presentation order.
+      </div>
+
+      <figure>
+        <svg class="flow" viewBox="0 0 1000 252" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg">
+          <title id="flow-title">Bounded min-heap top-K pipeline</title>
+          <desc id="flow-desc">A stream of customer rows is read once. The bounded min-heap keeps at most K rows, with the weakest kept row at the root. Popping all retained rows and reversing produces the report, best first.</desc>
+          <defs>
+            <marker id="arrow" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L9,4.5 L0,9 Z" fill="#8ba0b1"/>
+            </marker>
+            <filter id="softShadow" x="-20%" y="-20%" width="140%" height="150%">
+              <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0b2236" flood-opacity="0.08"/>
+            </filter>
+          </defs>
+
+          <!-- top labels -->
+          <text x="4" y="17" font-family="Inter, sans-serif" font-size="13" font-weight="700" letter-spacing="1.3" fill="#66798c">INPUT SNAPSHOT</text>
+          <text x="350" y="17" font-family="Inter, sans-serif" font-size="13" font-weight="700" letter-spacing="1.3" fill="#66798c">BOUNDED MIN-HEAP</text>
+          <text x="722" y="17" font-family="Inter, sans-serif" font-size="13" font-weight="700" letter-spacing="1.3" fill="#66798c">REPORT &middot; BEST FIRST</text>
+
+          <!-- input stack -->
+          <rect x="12" y="46" width="170" height="78" rx="8" fill="#edf2f5" stroke="#d3dfe7"/>
+          <rect x="6" y="53" width="170" height="78" rx="8" fill="#f3f7f9" stroke="#d3dfe7"/>
+          <rect x="0" y="60" width="170" height="78" rx="8" fill="#ffffff" stroke="#c6d5df" filter="url(#softShadow)"/>
+          <text x="14" y="82" font-family="Inter, sans-serif" font-size="16" font-weight="700" fill="#173247">customer row</text>
+          <text x="14" y="103" font-family="Lato, sans-serif" font-size="15" fill="#445b6e">id &middot; avg_spend</text>
+          <text x="14" y="123" font-family="Lato, sans-serif" font-size="15" fill="#445b6e">top_product</text>
+
+          <!-- arrow 1 -->
+          <line x1="184" y1="99" x2="258" y2="99" stroke="#8ba0b1" stroke-width="2.4" marker-end="url(#arrow)"/>
+          <text x="221" y="81" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#0e7c74">one pass</text>
+          <text x="221" y="121" text-anchor="middle" font-family="Lato, sans-serif" font-size="13" fill="#6a7e8f">N rows read</text>
+
+          <!-- heap tree -->
+          <line x1="493" y1="91" x2="437" y2="137" stroke="#9eb5c4" stroke-width="2.3"/>
+          <line x1="493" y1="91" x2="549" y2="137" stroke="#9eb5c4" stroke-width="2.3"/>
+          <line x1="435" y1="156" x2="407" y2="188" stroke="#b7c8d4" stroke-width="2"/>
+          <line x1="441" y1="156" x2="493" y2="188" stroke="#b7c8d4" stroke-width="2"/>
+          <line x1="549" y1="156" x2="495" y2="188" stroke="#b7c8d4" stroke-width="2"/>
+          <line x1="553" y1="156" x2="581" y2="188" stroke="#b7c8d4" stroke-width="2"/>
+          <circle cx="438" cy="146" r="19" fill="#dff2ee" stroke="#0e7c74" stroke-width="2"/>
+          <circle cx="548" cy="146" r="19" fill="#dff2ee" stroke="#0e7c74" stroke-width="2"/>
+          <circle cx="404" cy="198" r="15" fill="#eff8f6" stroke="#83bdb7" stroke-width="1.7"/>
+          <circle cx="494" cy="198" r="15" fill="#eff8f6" stroke="#83bdb7" stroke-width="1.7"/>
+          <circle cx="498" cy="198" r="15" fill="#eff8f6" stroke="#83bdb7" stroke-width="1.7"/>
+          <circle cx="584" cy="198" r="15" fill="#eff8f6" stroke="#83bdb7" stroke-width="1.7"/>
+          <circle cx="493" cy="82" r="31" fill="#fde8c5" stroke="#b45309" stroke-width="2.6" filter="url(#softShadow)"/>
+          <text x="493" y="78" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#7c2d12">h[0]</text>
+          <text x="493" y="94" text-anchor="middle" font-family="Lato, sans-serif" font-size="12" fill="#7c2d12">weakest</text>
+          <text x="493" y="230" text-anchor="middle" font-family="Lato, sans-serif" font-size="13.5" fill="#5b7082">size &le; K &middot; the root is the admission boundary</text>
+
+          <!-- arrow 2 -->
+          <line x1="635" y1="105" x2="699" y2="105" stroke="#8ba0b1" stroke-width="2.4" marker-end="url(#arrow)"/>
+          <text x="667" y="87" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" fill="#0e7c74">pop K</text>
+          <text x="667" y="124" text-anchor="middle" font-family="Lato, sans-serif" font-size="13" fill="#6a7e8f">reverse</text>
+
+          <!-- report card -->
+          <rect x="716" y="38" width="278" height="172" rx="10" fill="#ffffff" stroke="#c6d5df" filter="url(#softShadow)"/>
+          <text x="732" y="61" font-family="Inter, sans-serif" font-size="11.5" font-weight="700" letter-spacing="0.8" fill="#8093a3">RANK</text>
+          <text x="789" y="61" font-family="Inter, sans-serif" font-size="11.5" font-weight="700" letter-spacing="0.8" fill="#8093a3">CUSTOMER</text>
+          <text x="889" y="61" font-family="Inter, sans-serif" font-size="11.5" font-weight="700" letter-spacing="0.8" fill="#8093a3">PRODUCT</text>
+          <line x1="732" y1="70" x2="978" y2="70" stroke="#e0e8ee" stroke-width="1.2"/>
+          <text x="732" y="94" font-family="Inter, sans-serif" font-size="17" font-weight="700" fill="#0e7c74">1</text>
+          <text x="791" y="94" font-family="Lato, sans-serif" font-size="16" fill="#334a5c">#56147</text>
+          <text x="889" y="94" font-family="Lato, sans-serif" font-size="16" fill="#334a5c">SKU-0188</text>
+          <text x="732" y="122" font-family="Inter, sans-serif" font-size="17" font-weight="700" fill="#0e7c74">2</text>
+          <text x="791" y="122" font-family="Lato, sans-serif" font-size="16" fill="#334a5c">#47533</text>
+          <text x="889" y="122" font-family="Lato, sans-serif" font-size="16" fill="#334a5c">SKU-0029</text>
+          <text x="732" y="151" font-family="Inter, sans-serif" font-size="17" font-weight="700" fill="#96a5b2">&#8942;</text>
+          <text x="732" y="187" font-family="Inter, sans-serif" font-size="17" font-weight="700" fill="#0e7c74">1,000</text>
+          <text x="791" y="187" font-family="Lato, sans-serif" font-size="16" fill="#334a5c">#9861</text>
+          <text x="889" y="187" font-family="Lato, sans-serif" font-size="16" fill="#334a5c">SKU-0412</text>
+          <text x="855" y="230" text-anchor="middle" font-family="Lato, sans-serif" font-size="13.5" fill="#5b7082">descending spend, then ascending ID</text>
+        </svg>
+        <figcaption><strong>Figure 1.</strong> One pass reads every row; at most <span class="mono">K</span> are retained. The root is the admission boundary; pop and reverse produce report order.</figcaption>
+      </figure>
+    </section>
+
+    <div class="footer">
+      <span>Abhinav Sahdev &middot; 4DS3 Final Portfolio</span>
+      <span class="page-no">01 / 03</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PAGE 2 ============================== -->
+<section class="page">
+  <div class="page-inner">
+    <div class="running-head">
+      <span><span class="mark">4DS3</span> &middot; Final Portfolio</span>
+      <span>Serving the Right Shoppers First</span>
+    </div>
+
+    <div class="page2-subhead">
+      <span class="kicker">02 &middot; Design, continued</span>
+      <h3>Ordering, pseudocode, and the invariant</h3>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <p>To compare rows, define <span class="mono">better(a, b)</span> as <span class="mono">a.avg_spend &gt; b.avg_spend</span>, or, when spends are equal, <span class="mono">a.id &lt; b.id</span>. Unique IDs make this a <strong>total order</strong>, so the output does not depend on input order. The heap key is <span class="mono">(avg_spend, &minus;id)</span>; its minimum is the weakest selected row &mdash; lowest spend, and among equal spends the largest ID. The third tuple field, <span class="mono">top_product</span>, is simply carried along.</p>
+
+        <div class="eq-line">
+          <strong>Why negate the ID?</strong> A smaller ID deserves the better rank. Negating it turns &ldquo;smaller is better&rdquo; into &ldquo;larger tuple&rdquo;, so the same tuple comparison used by a standard min-heap implements the tie rule.
+        </div>
+      </div>
+      <div>
+        <p>The algorithm has one loop over the input and no sorting of the full table. The first <span class="mono">K</span> rows fill the heap. Every later row is compared with <span class="mono">h[0]</span>; only a row that outranks the weakest selected row is admitted. The heap never stores more than <span class="mono">K</span> rows, so memory does not grow with <span class="mono">N</span>.</p>
+        <p>Pop all retained rows after the loop, then reverse the list. Popping a min-heap yields ascending order; reversing gives the required best-first report.</p>
+      </div>
+    </div>
+
+    <div class="pseudocode"><span class="kw">function</span> <span class="fn">TOP_K</span>(rows, K):
+    H <span class="op">&larr;</span> empty min-heap
+    <span class="kw">for each</span> r <span class="kw">in</span> rows:
+        e <span class="op">&larr;</span> (r.avg_spend, <span class="op">&minus;</span>r.id, r.top_product)
+        <span class="kw">if</span> |H| <span class="op">&lt;</span> K:        PUSH(H, e)           <span class="cm">// O(log K)</span>
+        <span class="kw">else if</span> e <span class="op">&gt;</span> H[0]:  REPLACE_ROOT(H, e)   <span class="cm">// beat the weakest kept?</span>
+    R <span class="op">&larr;</span> empty list
+    <span class="kw">while</span> H <span class="kw">is not</span> empty:  R.append(POP(H))     <span class="cm">// O(log K)</span>
+    <span class="fn">reverse</span>(R)                             <span class="cm">// best first</span>
+    <span class="kw">return</span> R</div>
+    <section class="section">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <h2><span>Correctness and complexity</span></h2>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <p class="small-caps">Invariant</p>
+          <p>After the first <span class="mono">i</span> rows, <span class="mono">H</span> contains exactly the <span class="mono">min(K, i)</span> best rows seen so far.</p>
+          <div class="proof">
+            <p><strong>Base case.</strong> The first <span class="mono">K</span> pushes place all rows in the heap; if fewer than <span class="mono">K</span> exist, all of them are present.</p>
+            <p><strong>Inductive step.</strong> Suppose the invariant holds before row <span class="mono">x</span>. If <span class="mono">x</span> does not beat <span class="mono">h[0]</span>, the heap already contains <span class="mono">K</span> rows at least as good as <span class="mono">x</span>, so <span class="mono">x</span> cannot be in the top <span class="mono">K</span>; rejecting it preserves the invariant. If <span class="mono">x</span> does beat <span class="mono">h[0]</span>, replacing the root removes the weakest retained row and inserts a better one. No previously rejected row can now enter: each was no better than the old root, which was at least as good as the new set&rsquo;s weakest member. Thus the heap still holds the best <span class="mono">K</span>.</p>
+          </div>
+          <p style="margin-top:6px;">At termination the heap contains the correct set. Popping and reversing yields the report order. The ID tie rule makes &ldquo;at least as good&rdquo; unambiguous, so no arbitrary choice enters the result.</p>
+        </div>
+        <div>
+          <p class="small-caps">Running time</p>
+          <p>Each of the <span class="mono">N</span> rows gets one <span class="mono">O(1)</span> comparison plus at most one <span class="mono">O(log K)</span> replacement. The initial pushes are <span class="mono">O(K log K)</span>, and the output phase pops <span class="mono">K</span> rows in <span class="mono">O(K log K)</span>. Total:</p>
+          <div class="eq-line"><span class="mono"><strong>O(N log K + K log K) = O(N log K)</strong></span> for <span class="mono">N &ge; K</span>, with <span class="mono">O(K)</span> extra space.</div>
+          <p><strong>Worst case:</strong> ascending-spend input, so every new row replaces the root. <strong>Best case:</strong> descending-spend input, so the first <span class="mono">K</span> fill the heap and each later row is rejected in <span class="mono">O(1)</span>.</p>
+          <p>Sorting all <span class="mono">N</span> rows with merge sort is always <span class="mono">O(N log N)</span> and needs <span class="mono">O(N)</span> working memory. At <span class="mono">N = 400,000</span>, <span class="mono">log&#8322;N &asymp; 18.6</span> while <span class="mono">log&#8322;1,000 &asymp; 10.0</span>. The heap also avoids allocating a full sorted copy.</p>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 20%;">Candidate</th>
+            <th class="num" style="width: 17%;">Time</th>
+            <th class="num" style="width: 13%;">Extra space</th>
+            <th style="width: 19%;">Tie handling</th>
+            <th>What it returns</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Insertion sort</strong></td>
+            <td class="num">&Theta;(N&sup2;) worst</td>
+            <td class="num">O(1)</td>
+            <td>Stable; add ID key</td>
+            <td>All N, sorted</td>
+          </tr>
+          <tr>
+            <td><strong>Merge sort</strong></td>
+            <td class="num">&Theta;(N log N)</td>
+            <td class="num">&Theta;(N)</td>
+            <td>Stable; add ID key</td>
+            <td>All N, sorted</td>
+          </tr>
+          <tr class="heap-row">
+            <td>Bounded min-heap</td>
+            <td class="num">O(N log K) worst*</td>
+            <td class="num">O(K)</td>
+            <td>Explicit ID rule</td>
+            <td>Top K, sorted</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="table-note">* Plus the <span class="mono">O(K log K)</span> output phase. The bound simplifies to <span class="mono">O(N log K)</span> when <span class="mono">N &ge; K</span>. Insertion sort&rsquo;s low overhead still wins on tiny or almost-sorted inputs, and merge sort remains the right default when the full ranking is required.</p>
+    </section>
+
+    <div class="footer">
+      <span>Abhinav Sahdev &middot; 4DS3 Final Portfolio</span>
+      <span class="page-no">02 / 03</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PAGE 3 ============================== -->
+<section class="page">
+  <div class="page-inner">
+    <div class="running-head">
+      <span><span class="mark">4DS3</span> &middot; Final Portfolio</span>
+      <span>Evidence, limits, and reflection</span>
+    </div>
+
+    <section class="section" style="margin-top:0;">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <h2><span>Implementation and evidence</span></h2>
+      </div>
+      <p>The implementation is Python 3 with only the standard library. <span class="mono">top_k_heap</span> performs one pass over any iterable; <span class="mono">top_k_merge</span> implements merge sort by hand for the comparison. Nine <span class="mono">unittest</span> cases cover a known example, ties, empty input, <span class="mono">K = 0</span>, <span class="mono">K &gt; N</span>, invalid <span class="mono">K</span>, order independence, and 1,500 randomized trials against a reference sort. All pass, and the included GitHub Actions workflow runs the suite on each push.</p>
+
+      <div class="chart-wrap">
+        <img src="runtime.svg" alt="Line chart comparing bounded min-heap typical and worst-case runtimes with full merge sort for K=1,000. Runtime is shown on a log scale as customer count grows from 50,000 to 400,000; merge sort is consistently highest, worst-case heap next, and typical heap lowest.">
+      </div>
+      <p class="chart-caption"><strong>Figure 2.</strong> Synthetic customer rows, <span class="mono">K = 1,000</span>, median of three timed runs after warm-up, Python 3.14.4 on an Intel Core i7-9750H. The heap path uses the C-accelerated <span class="mono">heapq</span> module; merge sort is a clear pure-Python implementation. Absolute ratios therefore include an implementation constant &mdash; the scaling trend is the durable result.</p>
+
+      <div class="test-card">
+        <div class="badge">400k<br>rows</div>
+        <div>
+          <p>At <span class="mono">N = 400,000</span>, a typical random input took <strong>45 ms</strong> with the heap; the deliberately ascending worst case took <strong>240 ms</strong>; full merge sort took <strong>1,534 ms</strong>. Even the heap&rsquo;s worst case is several times faster here, but the more important fact is its growth advantage: sorting must pay to order every row, while the heap&rsquo;s logarithmic term depends on the much smaller <span class="mono">K</span>. Full source, tests, benchmark script, and raw timings: <a href="https://github.com/aksahdev/4ds3-topk-portfolio">github.com/aksahdev/4ds3-topk-portfolio</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <h2><span>Critical review</span></h2>
+      </div>
+      <div class="cards">
+        <div class="card teal">
+          <h3>When full order is the product</h3>
+          <p>If the request becomes &ldquo;rank every customer&rdquo; or &ldquo;sort by spend, then country, then ID,&rdquo; the output itself is a full ordering, and merge sort is the right default. It is stable and its result can be reused by other reports. The heap would have to discard rows the business now needs.</p>
+        </div>
+        <div class="card amber">
+          <h3>When data will not sit still</h3>
+          <p>The heap relies on a snapshot. If a processed customer&rsquo;s spend changes, an earlier accept/reject decision can become stale. The nightly job sidesteps this by rebuilding from a new snapshot. A live leaderboard would need an order-statistic red-black tree (subtree sizes for rank selection) or an indexed max-heap with lazy deletion: more code, more failure modes, more concurrency risk.</p>
+        </div>
+        <div class="card ink">
+          <h3>Money, ties, and trust</h3>
+          <p>Integer cents avoid binary floating-point surprises, but rounding is a policy choice: two slightly different true averages can collapse to one stored-cent tie. If exact average ordering were legally required, total spend and order count could be compared by cross-multiplication, at the cost of a more complex key. The report needs IDs and aggregates, not names or card data, and should be role-restricted.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="reflection">
+      <div class="k">Reflection</div>
+      <p>I started from the assignment&rsquo;s frame &mdash; insertion sort versus merge sort &mdash; and would have chosen merge sort because it is stable and asymptotically better. Writing the output contract down exposed the more important fact: only <span class="mono">K</span> rows are needed. The root of a min-heap turns out to be exactly the boundary of the selected set, and that one observation removes most of the work. The other lesson is knowing when the trick stops applying. If the business wants the full ranking, the heap is the wrong abstraction; if updates arrive continuously, a snapshot&rsquo;s simplicity is no longer enough. Choosing a data structure is choosing an access pattern.</p>
+    </div>
+
+    <div class="repo-box">
+      <div class="left">
+        <strong>Code, tests, and raw benchmark data</strong><br>
+        <a class="repo-link" href="https://github.com/aksahdev/4ds3-topk-portfolio">github.com/aksahdev/4ds3-topk-portfolio</a>
+      </div>
+      <div class="run-command">python3 -m unittest discover -s tests -v<br>python3 benchmark.py --repeats 3</div>
+    </div>
+
+    <div class="footer">
+      <span>Abhinav Sahdev &middot; 4DS3 Final Portfolio</span>
+      <span class="page-no">03 / 03</span>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>
